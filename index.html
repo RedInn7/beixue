@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>你有多像北哥？- 北学浓度检测</title>
+    <meta name="description" content="50道真实场景，测出你的北学浓度。北学三宝、美国全奖博士、数学系天才……你和北哥到底有多像？">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="你有多像北哥？- 北学浓度检测">
+    <meta property="og:description" content="50道真实场景题。北学三宝、美国全奖博士、数学系天才、特斯拉信仰、Amex杀全家……来测测你的含北率。">
+    <meta property="og:image" content="https://sun.bbfun.net/og-image.png">
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/vue/3.4.21/vue.global.prod.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .app { max-width: 420px; margin: 0 auto; min-height: 100vh; }
+
+        /* ===== 首页 ===== */
+        .home {
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 60px 24px 40px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1206 50%, #0a0a0a 100%);
+        }
+        .avatar-ring {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 3px solid #d4a012;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 32px;
+            box-shadow: 0 0 40px rgba(212,160,18,0.3);
+            background: #000;
+        }
+        .avatar-text {
+            font-size: 48px; font-weight: 900;
+            background: linear-gradient(135deg, #d4a012, #f5d442);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .home-title {
+            font-size: 28px; font-weight: 900; text-align: center; margin-bottom: 12px;
+            background: linear-gradient(135deg, #d4a012, #f5d442);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .home-subtitle { font-size: 14px; color: rgba(255,255,255,0.45); text-align: center; margin-bottom: 40px; line-height: 1.8; }
+        .home-stats { display: flex; gap: 32px; margin-bottom: 40px; }
+        .stat { display: flex; flex-direction: column; align-items: center; }
+        .stat-num { font-size: 28px; font-weight: 800; color: #d4a012; }
+        .stat-label { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+        .home-desc { font-size: 14px; color: rgba(255,255,255,0.5); text-align: center; line-height: 1.8; margin-bottom: 48px; }
+        .btn-gold {
+            width: 100%; height: 52px;
+            background: linear-gradient(135deg, #d4a012, #b8860b);
+            border: none; border-radius: 26px;
+            font-size: 17px; font-weight: 700; color: #000; letter-spacing: 2px; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(212,160,18,0.4);
+            transition: transform 0.1s;
+        }
+        .btn-gold:active { transform: scale(0.98); }
+        .home-hint { font-size: 12px; color: rgba(255,255,255,0.25); margin-top: 16px; text-align: center; line-height: 1.6; }
+        .credit {
+            font-size: 12px; font-weight: 400; letter-spacing: 1px;
+            color: rgba(255,255,255,0.3);
+            margin-top: -12px; margin-bottom: 20px;
+        }
+
+        /* ===== 答题 ===== */
+        .quiz {
+            min-height: 100vh; display: flex; flex-direction: column;
+            padding: 32px 24px 40px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1206 50%, #0a0a0a 100%);
+        }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .quiz-progress-label { font-size: 13px; color: #d4a012; font-weight: 600; }
+        .quiz-count { font-size: 13px; color: rgba(255,255,255,0.35); }
+        .progress-track { width: 100%; height: 4px; background: rgba(212,160,18,0.15); border-radius: 2px; overflow: hidden; margin-bottom: 32px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #d4a012, #f5d442); border-radius: 2px; transition: width 0.3s ease; }
+        .question-text { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.7; margin-bottom: 28px; }
+        .options { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+        .option {
+            display: flex; align-items: flex-start;
+            padding: 16px 18px;
+            background: rgba(212,160,18,0.06);
+            border: 1.5px solid rgba(212,160,18,0.12);
+            border-radius: 14px; cursor: pointer; transition: all 0.2s;
+        }
+        .option:active { transform: scale(0.98); background: rgba(212,160,18,0.1); }
+        .option.selected { background: rgba(212,160,18,0.15); border-color: #d4a012; }
+        .opt-letter {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(212,160,18,0.12);
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 14px; flex-shrink: 0;
+            font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.5); margin-top: 1px;
+        }
+        .option.selected .opt-letter { background: #d4a012; color: #000; }
+        .opt-text { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+        .option.selected .opt-text { color: #fff; }
+        .quiz-bottom { margin-top: 24px; }
+        .btn-next {
+            width: 100%; height: 50px;
+            background: linear-gradient(135deg, #d4a012, #b8860b);
+            border: none; border-radius: 25px;
+            font-size: 16px; font-weight: 700; color: #000; cursor: pointer; letter-spacing: 1px;
+            transition: opacity 0.2s;
+        }
+        .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* ===== 结果 ===== */
+        .result {
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            padding: 48px 24px 40px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1206 50%, #0a0a0a 100%);
+        }
+        .result-badge { border: 2px solid #d4a012; border-radius: 16px; padding: 10px 28px; margin-bottom: 12px; }
+        .result-rank {
+            font-size: 24px; font-weight: 900;
+            background: linear-gradient(135deg, #d4a012, #f5d442);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .result-title { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+        .result-score { display: flex; align-items: baseline; margin-bottom: 8px; }
+        .result-score-num { font-size: 64px; font-weight: 900; color: #d4a012; }
+        .result-score-max { font-size: 20px; color: rgba(255,255,255,0.25); margin-left: 4px; }
+        .result-percent { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 32px; }
+        .result-desc { background: rgba(212,160,18,0.08); border-radius: 16px; padding: 24px; margin-bottom: 20px; width: 100%; }
+        .result-desc-text { font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.8; text-align: justify; }
+        .result-highlights {
+            background: rgba(212,160,18,0.06); border: 1px solid rgba(212,160,18,0.15);
+            border-radius: 16px; padding: 24px; margin-bottom: 20px; width: 100%;
+        }
+        .highlight-title { font-size: 16px; font-weight: 700; color: #d4a012; margin-bottom: 16px; }
+        .highlight-item {
+            font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.8;
+            padding-left: 16px; position: relative; margin-bottom: 6px;
+        }
+        .highlight-item::before { content: '>'; position: absolute; left: 0; color: #d4a012; }
+
+        /* 奖品卡 */
+        .reward-card {
+            width: 100%; background: linear-gradient(135deg, rgba(212,160,18,0.15), rgba(212,160,18,0.05));
+            border: 2px solid #d4a012; border-radius: 16px;
+            padding: 24px; margin-bottom: 20px; text-align: center;
+        }
+        .reward-title { font-size: 18px; font-weight: 900; color: #d4a012; margin-bottom: 12px; }
+        .reward-book { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.8; margin-bottom: 16px; }
+        .reward-refund {
+            font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.6;
+            border-top: 1px solid rgba(212,160,18,0.2); padding-top: 12px; margin-top: 4px;
+        }
+
+        .result-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+        .btn-twitter {
+            width: 100%; height: 50px;
+            background: #000; border: 1.5px solid #333;
+            border-radius: 25px; font-size: 15px; font-weight: 600; color: #fff;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-retry {
+            width: 100%; height: 50px;
+            background: rgba(212,160,18,0.1); border: 1.5px solid rgba(212,160,18,0.25);
+            border-radius: 25px; font-size: 15px; color: rgba(255,255,255,0.6); cursor: pointer;
+        }
+
+        /* ===== 里程碑弹窗 ===== */
+        .milestone-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85); z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .milestone-card {
+            width: 100%; max-width: 360px;
+            background: linear-gradient(180deg, #1a1206, #0a0a0a);
+            border: 1.5px solid rgba(212,160,18,0.3);
+            border-radius: 20px; padding: 36px 28px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+        .milestone-stage { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 8px; letter-spacing: 2px; }
+        .milestone-title { font-size: 20px; font-weight: 800; color: #d4a012; margin-bottom: 24px; }
+        .milestone-score-row { display: flex; align-items: baseline; justify-content: center; margin-bottom: 8px; }
+        .milestone-score-big { font-size: 56px; font-weight: 900; color: #fff; }
+        .milestone-score-slash { font-size: 20px; color: rgba(255,255,255,0.3); margin: 0 2px; }
+        .milestone-score-total { font-size: 20px; color: rgba(255,255,255,0.3); }
+        .milestone-bar-track { width: 80%; margin: 0 auto 20px; height: 6px; background: rgba(212,160,18,0.15); border-radius: 3px; overflow: hidden; }
+        .milestone-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+        .milestone-bar-good { background: linear-gradient(90deg, #d4a012, #f5d442); }
+        .milestone-bar-mid { background: linear-gradient(90deg, #d4a012, #e6a817); }
+        .milestone-bar-bad { background: linear-gradient(90deg, #666, #999); }
+        .milestone-badge {
+            display: inline-block; border: 1.5px solid #d4a012;
+            border-radius: 12px; padding: 8px 24px; margin-bottom: 16px;
+        }
+        .milestone-badge-bad { border-color: rgba(255,255,255,0.2); }
+        .milestone-name {
+            font-size: 18px; font-weight: 900;
+            background: linear-gradient(135deg, #d4a012, #f5d442);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .milestone-name-bad { background: none; -webkit-text-fill-color: rgba(255,255,255,0.5); }
+        .milestone-msg { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 28px; }
+        .milestone-book { font-size: 13px; color: #d4a012; margin-bottom: 24px; line-height: 1.6; }
+        .btn-milestone {
+            width: 100%; height: 48px;
+            background: linear-gradient(135deg, #d4a012, #b8860b);
+            border: none; border-radius: 24px;
+            font-size: 16px; font-weight: 700; color: #000; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="app" v-if="page === 'home'">
+        <div class="home">
+            <div class="avatar-ring"><span class="avatar-text">北</span></div>
+            <div class="credit">BEIXUE TEST</div>
+            <div class="home-title">你有多像北哥？</div>
+            <div class="home-subtitle">50道真实场景 · 测出你的「含北率」</div>
+            <div class="home-stats">
+                <div class="stat"><span class="stat-num">50</span><span class="stat-label">道情景题</span></div>
+                <div class="stat"><span class="stat-num">6</span><span class="stat-label">个段位</span></div>
+                <div class="stat"><span class="stat-num">∞</span><span class="stat-label">挂逼</span></div>
+            </div>
+            <div class="home-desc">
+                北学三宝、美国全奖博士、特斯拉端到端理论、Whole Foods人上人生活、Amex杀全家、只买车库不买车……<br><br>
+                50道题全部答对？恭喜你赢得北哥推荐《百万富翁快车道》一本！
+            </div>
+            <button class="btn-gold" @click="page='quiz'">开始检测北学浓度</button>
+            <div class="home-hint">* 本测试纯属娱乐，如有雷同说明你就是北哥<br>* 50/50 满分可解锁隐藏成就</div>
+        </div>
+    </div>
+
+    <div class="app" v-if="page === 'quiz'">
+        <div class="quiz">
+            <div class="quiz-header">
+                <span class="quiz-progress-label">北学浓度检测中</span>
+                <span class="quiz-count">{{ currentIndex + 1 }} / 50</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" :style="{ width: ((currentIndex + 1) / 50 * 100) + '%' }"></div>
+            </div>
+            <div class="question-text">{{ questions[currentIndex].q }}</div>
+            <div class="options">
+                <div v-for="(opt, i) in questions[currentIndex].opts" :key="i"
+                     class="option" :class="{ selected: selected === i }" @click="selected = i">
+                    <span class="opt-letter">{{ ['A','B','C','D'][i] }}</span>
+                    <span class="opt-text">{{ opt.text }}</span>
+                </div>
+            </div>
+            <div class="quiz-bottom">
+                <button class="btn-next" :disabled="selected === -1" @click="next">
+                    {{ currentIndex === 49 ? '查看结果' : '下一题' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="milestone-overlay" v-if="milestone" @click.self="milestone=null">
+        <div class="milestone-card">
+            <div class="milestone-stage">{{ milestone.stage }}</div>
+            <div class="milestone-title">{{ milestone.title }}</div>
+            <div class="milestone-score-row">
+                <span class="milestone-score-big">{{ milestone.score }}</span>
+                <span class="milestone-score-slash">/</span>
+                <span class="milestone-score-total">{{ milestone.total }}</span>
+            </div>
+            <div class="milestone-bar-track">
+                <div class="milestone-bar-fill" :class="milestone.barClass"
+                     :style="{ width: (milestone.score / milestone.total * 100) + '%' }"></div>
+            </div>
+            <div class="milestone-badge" :class="{ 'milestone-badge-bad': milestone.bad }">
+                <span class="milestone-name" :class="{ 'milestone-name-bad': milestone.bad }">{{ milestone.name }}</span>
+            </div>
+            <div class="milestone-msg">{{ milestone.msg }}</div>
+            <div class="milestone-book" v-if="milestone.bad">
+                补课推荐：《百万富翁快车道》——北哥亲鉴，读完浓度+20%
+            </div>
+            <button class="btn-milestone" @click="milestone=null">
+                {{ milestone.btnText }}
+            </button>
+        </div>
+    </div>
+
+    <div class="app" v-if="page === 'result'">
+        <div class="result">
+            <div class="result-badge"><span class="result-rank">{{ rank.name }}</span></div>
+            <div class="result-title">{{ rank.title }}</div>
+            <div class="result-score">
+                <span class="result-score-num">{{ sunScore }}</span>
+                <span class="result-score-max">/50</span>
+            </div>
+            <div class="result-percent">北学浓度 {{ Math.round(sunScore / 50 * 100) }}%</div>
+            <div class="result-desc"><div class="result-desc-text">{{ rank.desc }}</div></div>
+
+            <div class="reward-card" v-if="sunScore === 50">
+                <div class="reward-title">恭喜你！北学浓度 100%！</div>
+                <div class="reward-book">
+                    你已解锁奖品：北哥推荐<br>
+                    《百万富翁快车道》精装本一册
+                </div>
+                <div class="reward-refund">
+                    * 本奖品适用7天无理由退款政策<br>
+                    * 退款方式：联系北哥并背诵《北学三宝》<br>
+                    * 最终解释权归 BCY 所有
+                </div>
+            </div>
+
+            <div class="result-highlights" v-if="sunPicks.length > 0">
+                <div class="highlight-title">你命中的「北学名场面」({{ sunPicks.length }}/50)</div>
+                <div class="highlight-item" v-for="p in sunPicks" :key="p">{{ p }}</div>
+            </div>
+
+            <div class="result-btns">
+                <button class="btn-gold" @click="shareTwitter">发推晒出北学浓度</button>
+                <button class="btn-twitter" @click="shareCopy">复制结果分享</button>
+                <button class="btn-retry" @click="retry">重新检测</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, computed } = Vue
+
+    const TOTAL = 50
+    // 数据已预处理打乱（sun: true 的选项随机分布）
+    const rawQuestions = [
+        // ===== 核心价值观篇 =====
+        {
+            q: '“北学三宝”指的是哪三个？',
+            opts: [
+                { text: 'A股、茅台、房地产', sun: false },
+                { text: 'BTC, ETH, TSLA', sun: true, label: '北学资产三件套' },
+                { text: '英伟达、微软、OpenAI', sun: false },
+                { text: '考公、考编、上岸', sun: false }
+            ]
+        },
+        {
+            q: '根据北学思想，在当前年代，陆本好还是美本好？',
+            opts: [
+                { text: '美本好，常春藤光环伴随一生，校友圈无敌', sun: false },
+                { text: '美本好，狠狠刷500道LeetCode然后进Meta当SDE', sun: false },
+                { text: '陆本好，省下来的钱拿来买BTC和TSLA', sun: true, label: '学费换仓位' },
+                { text: '陆本好，清北复交在国内就是金字招牌', sun: false }
+            ]
+        },
+        {
+            q: '北学认证的“御用超市”是哪家？',
+            opts: [
+                { text: 'Whole Foods', sun: true, label: '高端挂逼生活' },
+                { text: 'Trader Joe\'s (缺德舅)', sun: false },
+                { text: 'Costco (量大管饱)', sun: false },
+                { text: '99 Ranch (大华)', sun: false }
+            ]
+        },
+        {
+            q: 'BCY（北）最爱的法拉盛川菜馆子是哪家？',
+            opts: [
+                { text: '那家米其林一星的中餐', sun: false },
+                { text: '许厨', sun: true, label: '法拉盛食堂' },
+                { text: '法拉盛美食广场路边摊', sun: false },
+                { text: '海底捞', sun: false }
+            ]
+        },
+        {
+            q: 'BCY的 FWB (Friends with Benefits) 都是什么专业的？',
+            opts: [
+                { text: 'CS (计算机)', sun: false },
+                { text: '商科', sun: true, label: '商科FWB' },
+                { text: '艺术设计', sun: false },
+                { text: '教育学', sun: false }
+            ]
+        },
+        {
+            q: 'BCY哪年劝说父母卖掉的房子',
+            opts: [
+                { text: '2010', sun: false },
+                { text: '2012', sun: false },
+                { text: '2014', sun: false },
+                { text: '2017', sun: true }
+            ]
+        },
+        {
+            q: 'BCY 在哪里攻读 PhD？',
+            opts: [
+                { text: 'USC (南加州大学)', sun: true, label: '南加大博士' },
+                { text: 'MIT (麻省理工)', sun: false },
+                { text: 'CUNY (纽约市立)', sun: false },
+                { text: 'UCLA ', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 一共读了几个 PhD？',
+            opts: [
+                { text: '0个，退学创业了', sun: false },
+                { text: '2个', sun: true, label: '双博士学位' },
+                { text: '1个，这就够难读了', sun: false },
+                { text: '3个，他是学历狂魔', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 本科就读于四川大学哪个学院？',
+            opts: [
+                { text: '计算机学院', sun: false },
+                { text: '吴玉章学院', sun: true, label: '吴玉章荣誉生' },
+                { text: '华西口腔医学院', sun: false },
+                { text: '经济学院', sun: false }
+            ]
+        },
+        {
+            q: '“北学”的核心人生路径规划是？',
+            opts: [
+                { text: '进大厂 -> 升L6 -> 拿绿卡 -> 买房生娃', sun: false },
+                { text: '读CS PhD -> 当TT AP -> 期间做Business', sun: true, label: '学术商兼修' },
+                { text: '全职炒币 -> 财富自由 -> 环游世界', sun: false },
+                { text: '回国创业 -> 融资上市 -> 敲钟', sun: false }
+            ]
+        },
+
+        // ===== 门徒与搞钱篇 =====
+        {
+            q: 'BCY 目前的座驾是什么？',
+            opts: [
+                { text: '保时捷 911', sun: false },
+                { text: 'Tesla Model Y All-Wheel Drive', sun: true, label: '特斯拉信仰' },
+                { text: '兰博基尼 Urus', sun: false },
+                { text: '丰田卡罗拉', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 的第一个大弟子是谁？',
+            opts: [
+                { text: '沉睡猫', sun: false },
+                { text: 'WRD', sun: true, label: '大弟子WRD' },
+                { text: '红猫', sun: false },
+                { text: 'ZLM', sun: false }
+            ]
+        },
+        {
+            q: '大弟子是怎么实现财富自由的？',
+            opts: [
+                { text: '爆父母金币卖房+退学，All in 不到400的ETH', sun: true, label: '爆金币All in' },
+                { text: '在大厂勤勤恳恳工作存RSU', sun: false },
+                { text: '写出了一个被阿里巴巴收购的App', sun: false },
+                { text: '中了PowerBall头奖', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 的二弟子是谁？',
+            opts: [
+                { text: 'WRD', sun: false },
+                { text: '沉睡猫', sun: false },
+                { text: 'ZLM', sun: true, label: '二弟子ZLM' },
+                { text: '红猫', sun: false }
+            ]
+        },
+        {
+            q: '二弟子 ZLM 是怎么实现财富自由的？',
+            opts: [
+                { text: '百U战神，靠高倍合约滚仓', sun: true },
+                { text: '女友全家总动员：爸做水军、妈做公关、她出钱', sun: false },
+                { text: '自己写代码发土狗项目', sun: false },
+                { text: '继承了家族遗产', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 和二弟子 ZLM 有什么共同点？',
+            opts: [
+                { text: '都毕业于四川大学', sun: true, label: '川大系' },
+                { text: '都喜欢穿始祖鸟', sun: false },
+                { text: '都喜欢吃海底捞', sun: false },
+                { text: '都是法拉盛居民', sun: false }
+            ]
+        },
+        {
+            q: '二弟子 ZLM 本科是什么专业的？',
+            opts: [
+                { text: '计算机科学', sun: false },
+                { text: '信号学', sun: true, label: '信号学出身' },
+                { text: '金融学', sun: false },
+                { text: '哲学', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 目前（或常驻）居住在哪里？',
+            opts: [
+                { text: '硅谷 (Bay Area)', sun: false },
+                { text: '康州 (Connecticut)', sun: true, label: '康州隐居' },
+                { text: 'yale附近', sun: false },
+                { text: '尔湾 (Irvine)', sun: false }
+            ]
+        },
+        {
+            q: '谁是第一个完整跑通“北学”路径的人？',
+            opts: [
+                { text: 'BCY 本人', sun: false },
+                { text: 'ZLM', sun: false },
+                { text: '小北 (北的亲戚)', sun: true, label: '小北模式' },
+                { text: '虹猫', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 前期积累第一桶金是靠什么？',
+            opts: [
+                { text: '卖骨传导蓝牙耳机', sun: true, label: '华强北倒爷' },
+                { text: '写代码接外包', sun: false },
+                { text: '在学校当TA', sun: false },
+                { text: '倒卖显卡', sun: false }
+            ]
+        },
+
+        // ===== 消费与生活篇 =====
+        {
+            q: 'BCY 和女生约会时的买单原则是？',
+            opts: [
+                { text: '绅士风度，全额买单', sun: false },
+                { text: '跟女生AA，必须要有沉没成本', sun: true, label: '相亲AA制' },
+                { text: '看谁发起的约会谁买单', sun: false },
+                { text: '必须女生出钱，我不出钱', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 是在什么时候确立对 ETH 的信仰的？',
+            opts: [
+                { text: 'ETH刚发行的ICO时期', sun: false },
+                { text: 'DeFi Summer', sun: true, label: 'DeFi Summer觉醒' },
+                { text: 'The Merge (转POS) 时期', sun: false },
+                { text: '看到V神博客的时候', sun: false }
+            ]
+        },
+        {
+            q: '以下哪本书是 BCY 极其推崇的？',
+            opts: [
+                { text: '《百万富翁快车道》', sun: true, label: '快车道理论' },
+                { text: '《穷爸爸富爸爸》', sun: false },
+                { text: '《曾国藩传》', sun: false },
+                { text: '《算法导论》', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 当年为了攒钱，甚至省掉了什么家具？',
+            opts: [
+                { text: '电竞椅', sun: false },
+                { text: '床架 (直接睡床垫)', sun: true, label: '无床架睡眠' },
+                { text: '书桌', sun: false },
+                { text: '电视机', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 被哪家银行“杀全家”（关户）了？',
+            opts: [
+                { text: 'Amex (美国运通)', sun: true, label: 'Amex杀全家' },
+                { text: 'Chase', sun: false },
+                { text: 'Bank of America', sun: false },
+                { text: 'Wells Fargo', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 最常看、最推崇的是谁的博客？',
+            opts: [
+                { text: 'Paul Graham', sun: false },
+                { text: '硅谷王川', sun: true, label: '王川门徒' },
+                { text: 'Naval Ravikant', sun: false },
+                { text: 'Vitalik Buterin', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 说服父母卖房后，All in 了什么资产？',
+            opts: [
+                { text: 'BTC (比特币)', sun: false },
+                { text: 'Tesla (特斯拉)', sun: true, label: '卖房梭哈TSLA' },
+                { text: 'ETH (以太坊)', sun: false },
+                { text: 'NVDA (英伟达)', sun: false }
+            ]
+        },
+        {
+            q: '为什么要 All in 特斯拉？相比蔚来、小米有什么优势？',
+            opts: [
+                { text: '因为马斯克是世界首富，跟着他有肉吃', sun: false },
+                { text: '因为端到端模型，数据自己存，Scale方便，不像别家换地要重新建模', sun: true, label: '端到端理论' },
+                { text: '蔚来不做硬件，很难说服我', sun: false },
+                { text: '小米做的东西太多了，很难专注坐车', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 说之后入群的群友买不到多少的tsla,eth,btc',
+            opts: [
+                { text: '100的Tesla, 5w的BTC, 2000的ETH', sun: false },
+                { text: '400的Tesla, 10w的BTC, 3000的ETH', sun: true, label: '精准点位预测' },
+                { text: '1000的Tesla, 20w的BTC, 1w的ETH', sun: false },
+                { text: '已经太贵了，买不起了', sun: false }
+            ]
+        },
+        {
+            q: '为什么要投资 BTC？核心逻辑是什么？',
+            opts: [
+                { text: '贪官严选，贪官都买这个，我也买', sun: false },
+                { text: '自下而上的反脆弱性 + 2100w写死代码 + 销毁需要对抗全网', sun: true, label: 'BTC反脆弱论' },
+                { text: '因为很多人在炒，这就是郁金香', sun: false },
+                { text: '为了洗钱方便', sun: false }
+            ]
+        },
+
+        // ===== 玄学与杂项篇 =====
+        {
+            q: '在北学体系中，“白银”的本质是什么？',
+            opts: [
+                { text: '实体ETH', sun: true, label: '白银=实体ETH' },
+                { text: '工业金属', sun: false },
+                { text: '穷人的黄金', sun: false },
+                { text: '实物BTC', sun: false }
+            ]
+        },
+        {
+            q: '北哥指示，CRCL (Circle) 股价多少时候买入？',
+            opts: [
+                { text: '$100', sun: false },
+                { text: '$30', sun: true, label: 'CRCL抄底价' },
+                { text: '$50', sun: false },
+                { text: '$10', sun: false }
+            ]
+        },
+        {
+            q: '北哥指示，CRCL (Circle) 股价多少时候卖出？',
+            opts: [
+                { text: '$100 翻三倍就跑', sun: false },
+                { text: '$270', sun: true, label: 'CRCL逃顶价' },
+                { text: '$500 长期持有', sun: false },
+                { text: '永不卖出', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 为什么不看好 CRCL 的护城河（尽管USDC合规）？',
+            opts: [
+                { text: '因为USDC手续费太高', sun: false },
+                { text: '合规不是护城河，只要想做，Tether也可以变得合规', sun: true, label: '合规非壁垒' },
+                { text: '因为USDC用户体验不好', sun: false },
+                { text: '因为黑钱更喜欢USDT', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 持有什么形式的 BTC？',
+            opts: [
+                { text: '既有GBTC，又有Coinbase现货，又有冷钱包BTC', sun: true, label: '混合持仓策略' },
+                { text: '只信赖冷钱包', sun: false },
+                { text: '全放在币安吃理财', sun: false },
+                { text: '只买美股ETF', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 使用什么品牌的冷钱包？',
+            opts: [
+                { text: 'Trezor', sun: false },
+                { text: 'Ledger', sun: true, label: 'Ledger忠实用户' },
+                { text: 'OneKey', sun: false },
+                { text: 'ImToken', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 目前从事什么具体工作？',
+            opts: [
+                { text: 'ucla lecturer', sun: false },
+                { text: '修电梯', sun: true, label: '电梯修理工' },
+                { text: 'k12培训机构讲师', sun: false },
+                { text: 'Uber 司机', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 为什么要从事“修电梯”这份工作？',
+            opts: [
+                { text: '因为热爱机械结构', sun: false },
+                { text: '给钱，还给办身份 (绿卡/H1B)', sun: true, label: '身份第一' },
+                { text: '为了体验生活，寻找灵感', sun: false },
+                { text: '因为工会福利好', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 推崇的终极财富享用方式是？',
+            opts: [
+                { text: '存银行吃利息', sun: false },
+                { text: 'Buy-Borrow-Die (买入-抵押-去世)', sun: true, label: 'B-B-D模式' },
+                { text: '够用就行', sun: false },
+                { text: '买国债', sun: false }
+            ]
+        },
+        {
+            q: 'BCY 最喜欢哪种医疗保险计划？',
+            opts: [
+                { text: 'PPO ', sun: true, label: 'PPO拥趸' },
+                { text: 'HMO ', sun: false },
+                { text: '白卡 ', sun: false },
+                { text: '支付宝医保', sun: false }
+            ]
+        },
+        {
+            q: '以下哪个学校被认为是符合“北学”的 PhD 神校？',
+            opts: [
+                { text: 'Harvard (哈佛)', sun: false },
+                { text: 'UNT (北德克萨斯大学)', sun: true, label: 'UNT挂靠' },
+                { text: 'CUNY (纽约市立)', sun: false },
+                { text: 'Community College', sun: false }
+            ]
+        },
+        {
+            q: '在读 PhD 期间，最重要的任务是什么？',
+            opts: [
+                { text: '发顶会 Paper，冲击学术界', sun: false },
+                { text: '当TA，争取独立教课，早毕业找 TS AP', sun: true, label: 'TA上位路线' },
+                { text: '去meta/google实习争取return 拿大包', sun: false },
+                { text: '享受校园生活，谈恋爱', sun: false }
+            ]
+        },
+        {
+            q: '为什么要选 CS PhD？',
+            opts: [
+                { text: '为了改变世界', sun: false },
+                { text: 'cs phd 方便找 TS AP，因为想转码的人太多，教学需求大', sun: true, label: '镰刀经济学' },
+                { text: '为了搞AI大模型', sun: false },
+                { text: '因为热爱写代码', sun: false }
+            ]
+        },
+        {
+            q: '以下哪个是符合“北学”理想的 AP (助理教授) 就职学校？',
+            opts: [
+                { text: 'CCSU (中康涅狄格州立大学)', sun: true, label: 'CCSU躺平' },
+                { text: 'MIT (麻省理工)', sun: false },
+                { text: 'SJSU (硅谷神校)', sun: false },
+                { text: 'CUNY (纽约市立)', sun: false }
+            ]
+        },
+        {
+            q: '你会办 AMC A-list (电影包月) 吗？为什么？',
+            opts: [
+                { text: '不会，我有Netflix', sun: false },
+                { text: '会，我是电影发烧友', sun: false },
+                { text: '会，去法拉盛玩累了直接进去开睡', sun: true, label: '电影院=钟点房' },
+                { text: '不会，电影院太吵', sun: false }
+            ]
+        },
+        {
+            q: '以下哪一个符合“北学”的健身习惯？',
+            opts: [
+                { text: '椭圆机 (不伤膝盖)', sun: true, label: '椭圆机养生' },
+                { text: 'CrossFit', sun: false },
+                { text: '举重/健美', sun: false },
+                { text: '马拉松', sun: false }
+            ]
+        },
+        {
+            q: '面对网上的谩骂和负面评论，应该怎么做？',
+            opts: [
+                { text: '激情对线，骂回去', sun: false },
+                { text: '无视，听 Podcast', sun: true, label: '播客治愈法' },
+                { text: '抑郁，退网', sun: false },
+                { text: '找律师发函', sun: false }
+            ]
+        },
+        {
+            q: '以下哪个 **不是** 北提倡的生活方式？',
+            opts: [
+                { text: '刷LC去Meta拿大包', sun: true },
+                { text: '工作日飞去周边小岛玩', sun: false },
+                { text: '去地理位置好的学校当AP', sun: false },
+                { text: '开FSD去法拉盛吃饭', sun: false }
+            ]
+        },
+        {
+            q: '为什么要读美国的 CS PhD 而不是其他的？',
+            opts: [
+                { text: '因为美国CS技术最强', sun: false },
+                { text: '美国学校招AP时，天然更倾向美国本土的CS PhD', sun: true, label: '美国PhD溢价' },
+                { text: '因为好拿绿卡', sun: false },
+                { text: '因为有奖学金', sun: false }
+            ]
+        },
+        {
+            q: '最后一题：下面哪句话最像北的人生信条？',
+            opts: [
+                { text: '反正我的空闲时间我享受到了就是不亏的', sun: true, label: '时间套利论' },
+                { text: '做人要踏实，一步一个脚印', sun: false },
+                { text: '能力越大，责任越大', sun: false },
+                { text: '为了部落！', sun: false }
+            ]
+        }
+    ]
+
+
+    const shuffledQuestions = rawQuestions
+
+    // 里程碑文案更新为“北学”体系
+    const milestoneDefs = [
+        { at: 10, stage: 'STAGE 1/5', title: '入门考核完成', tiers: [
+                { min: 7, name: '北门亲传弟子', msg: '北哥看了直呼内行！你天生自带北氏基因，前途无量', bad: false },
+                { min: 4, name: '北门记名弟子', msg: '有几分北味，但功力尚浅，还需继续修炼北学', bad: false },
+                { min: 0, name: '北门门外汉', msg: '完全没有get到北哥的精髓……建议去Whole Foods进修一下', bad: true }
+            ]},
+        { at: 20, stage: 'STAGE 2/5', title: '进阶考核完成', tiers: [
+                { min: 14, name: '北学优等生', msg: '你的北氏嗅觉令人刮目相看！保持这个势头冲击满分', bad: false },
+                { min: 8, name: '北学普通生', msg: '偶有闪光但不够稳定，建议多研究北哥经典案例', bad: false },
+                { min: 0, name: '北学留级生', msg: '再不努力就得留级重修了，先去买本《快车道》补补课吧', bad: true }
+            ]},
+        { at: 30, stage: 'STAGE 3/5', title: '高阶考核完成', tiers: [
+                { min: 21, name: '北氏高级合伙人', msg: '你已经可以替北哥去修电梯了！离满分越来越近', bad: false },
+                { min: 12, name: '北氏初级合伙人', msg: '方向是对的但火候不够，离北哥还有一段修行之路', bad: false },
+                { min: 0, name: '北氏试用期员工', msg: '北哥的精髓你一点没学到……', bad: true }
+            ]},
+        { at: 40, stage: 'STAGE 4/5', title: '终极考核完成', tiers: [
+                { min: 28, name: '北门护法长老', msg: '北哥都得管你叫声师兄！最后10题，冲击满分！', bad: false },
+                { min: 16, name: '北门执事', msg: '还行，但关键时刻缺乏北氏直觉，最后10题加把劲', bad: false },
+                { min: 0, name: '北门扫地僧', msg: '你需要把北哥的博客读七遍才有资格参加毕业典礼', bad: true }
+            ]}
+    ]
+
+    const ranks = [
+        { name: '正常好人', title: '恭喜你是个正常人', min: 0, desc: '你和北哥完全不沾边。你买车会买丰田、吃饭会去米其林、看电影会买票。你甚至可能会觉得这些选项是编出来的——不，它们全是真的。平凡如你，弥足珍贵。' },
+        { name: '有点北味', title: '偶尔灵光一闪', min: 8, desc: '你身上偶尔会闪过一丝“北氏灵感”——也许是在Whole Foods买了打折菜，也许是在朋友圈吐槽了A股。但总体来说你还是个正常人，只是偶尔会在深夜问自己“要不要去读个PhD挂靠”。' },
+        { name: '北学预备役', title: '建议进行自我检查', min: 16, desc: '危险了兄弟。你已经展现出显著的“北氏基因”：可能会在约会时AA制、考虑去法拉盛吃许厨、或者把Amex积分看得比命重。建议趁还来得及赶紧悬崖勒马，否则你离睡车库不远了。' },
+        { name: '北哥本北', title: '你确定你不是BCY？', min: 25, desc: '你和北哥的相似度已经高到令人发指。睡床垫不买床架、白银就是实体ETH、修电梯为了办身份……建议照照镜子确认一下你是不是真的不姓北。' },
+        { name: '超越北哥', title: '连北哥都得叫你前辈', min: 38, desc: '你已经超神了。在“闪电抢鸡腿”、“相亲AA”、“挂靠PhD”的道路上，你不仅复刻了北哥的全部技能，还开发了新的DLC。你不是在模仿传说，你就是传说本身。' },
+        { name: '北学宗师', title: '新一代北氏领袖', min: 46, desc: '满分选手！你不是像北哥，你就是北哥的究极进化版。你的每一个选择都精准命中北氏答案，你的血液里流淌着“时间套利”的DNA。北哥看到你，怕是要喊一声“师父”。' }
+    ]
+
+    createApp({
+        setup() {
+            const page = ref('home')
+            const currentIndex = ref(0)
+            const selected = ref(-1)
+            const answers = ref([])
+            const milestone = ref(null)
+
+            const sunScore = computed(() => {
+                let count = 0
+                answers.value.forEach((ans, i) => {
+                    if (shuffledQuestions[i].opts[ans]?.sun) count++
+                })
+                return count
+            })
+
+            const rank = computed(() => {
+                let r = ranks[0]
+                for (let i = ranks.length - 1; i >= 0; i--) {
+                    if (sunScore.value >= ranks[i].min) { r = ranks[i]; break }
+                }
+                return r
+            })
+
+            const sunPicks = computed(() => {
+                const picks = []
+                answers.value.forEach((ans, i) => {
+                    const opt = shuffledQuestions[i].opts[ans]
+                    if (opt?.sun && opt.label) picks.push(opt.label)
+                })
+                return picks
+            })
+
+            function checkMilestone() {
+                const qNum = currentIndex.value + 1
+                const def = milestoneDefs.find(m => m.at === qNum)
+                if (!def) return
+                let score = 0
+                for (let i = 0; i < qNum; i++) {
+                    if (shuffledQuestions[i].opts[answers.value[i]]?.sun) score++
+                }
+                let tier = def.tiers[def.tiers.length - 1]
+                for (const t of def.tiers) {
+                    if (score >= t.min) { tier = t; break }
+                }
+                const barClass = tier.bad ? 'milestone-bar-bad' : (score / qNum >= 0.5 ? 'milestone-bar-good' : 'milestone-bar-mid')
+                const remaining = TOTAL - qNum
+                milestone.value = {
+                    stage: def.stage, title: def.title,
+                    score, total: qNum,
+                    name: tier.name, msg: tier.msg, bad: tier.bad, barClass,
+                    btnText: remaining > 0 ? `继续挑战（还剩${remaining}题）` : '查看最终结果'
+                }
+            }
+
+            function next() {
+                if (selected.value === -1) return
+                answers.value[currentIndex.value] = selected.value
+                if (currentIndex.value === TOTAL - 1) {
+                    page.value = 'result'
+                } else {
+                    const ms = milestoneDefs.find(m => m.at === currentIndex.value + 1)
+                    if (ms) {
+                        checkMilestone()
+                    }
+                    currentIndex.value++
+                    selected.value = -1
+                }
+            }
+
+            function retry() {
+                currentIndex.value = 0
+                selected.value = -1
+                answers.value = []
+                page.value = 'home'
+                window.scrollTo(0, 0)
+            }
+
+            function shareTwitter() {
+                const pct = Math.round(sunScore.value / TOTAL * 100)
+                const text = `我参加了北学浓度测试！\n\n我的结果：段位「${rank.value.name}」- 北学浓度 ${pct}% (${sunScore.value}/${TOTAL})\n\n你有多像北哥？来测测：`
+                const url = encodeURIComponent(location.href)
+                window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`, '_blank')
+            }
+
+            function shareCopy() {
+                const pct = Math.round(sunScore.value / TOTAL * 100)
+                const text = `我的北学浓度：${pct}%，段位「${rank.value.name}」(${sunScore.value}/${TOTAL})！\n你有多像北哥？来测测：${location.href}`
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text)
+                    alert('已复制到剪贴板！去微信/推特粘贴分享吧')
+                } else {
+                    prompt('复制以下内容分享：', text)
+                }
+            }
+
+            return {
+                page, currentIndex, selected, answers, milestone,
+                questions: shuffledQuestions,
+                sunScore, rank, sunPicks,
+                next, retry, shareTwitter, shareCopy
+            }
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
